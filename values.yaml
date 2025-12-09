@@ -1,0 +1,80 @@
+# HTTPRoute Configuration
+nameOverride: ""
+fullnameOverride: ""
+
+# HTTPRoute 리소스 정의 (여러 개 지원)
+httpRoutes:
+  - name: nginx-route
+    namespace: nginx-app
+    # 추가 레이블
+    labels: {}
+    # 추가 어노테이션
+    annotations: {}
+    # Gateway 참조
+    parentRefs:
+      - name: eg
+        namespace: envoy-gateway
+    # 호스트네임
+    hostnames:
+      - "nginx.example.com"
+    # 라우팅 규칙
+    rules:
+      - matches:
+          - path:
+              type: PathPrefix
+              value: /
+        backendRefs:
+          - name: nginx
+            port: 80
+            weight: 1
+
+  # 예시: ArgoCD HTTPRoute
+  # - name: argocd-route
+  #   namespace: argocd
+  #   parentRefs:
+  #     - name: eg
+  #       namespace: envoy-gateway
+  #   hostnames:
+  #     - "argocd.example.com"
+  #   rules:
+  #     - matches:
+  #         - path:
+  #             type: PathPrefix
+  #             value: /
+  #       backendRefs:
+  #         - name: argocd-server
+  #           port: 80
+  #           weight: 1
+
+  # 예시: 고급 라우팅 (헤더 기반, 가중치 분산)
+  # - name: advanced-route
+  #   namespace: my-app
+  #   parentRefs:
+  #     - name: eg
+  #       namespace: envoy-gateway
+  #   hostnames:
+  #     - "api.example.com"
+  #   rules:
+  #     # Canary 배포 (90% v1, 10% v2)
+  #     - matches:
+  #         - path:
+  #             type: PathPrefix
+  #             value: /api
+  #       backendRefs:
+  #         - name: app-v1
+  #           port: 8080
+  #           weight: 90
+  #         - name: app-v2
+  #           port: 8080
+  #           weight: 10
+  #     # 특정 헤더가 있는 요청은 v2로
+  #     - matches:
+  #         - path:
+  #             type: PathPrefix
+  #             value: /api
+  #           headers:
+  #             - name: X-Version
+  #               value: v2
+  #       backendRefs:
+  #         - name: app-v2
+  #           port: 8080

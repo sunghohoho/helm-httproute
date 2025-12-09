@@ -1,0 +1,26 @@
+HTTPRoute가 성공적으로 배포되었습니다!
+
+배포된 HTTPRoute:
+{{- range .Values.httpRoutes }}
+- {{ .name }} (namespace: {{ .namespace }})
+  {{- range .hostnames }}
+  - {{ . }}
+  {{- end }}
+{{- end }}
+
+HTTPRoute 상태 확인:
+{{- range .Values.httpRoutes }}
+  kubectl get httproute {{ .name }} -n {{ .namespace }}
+{{- end }}
+
+상세 정보 확인:
+{{- range .Values.httpRoutes }}
+  kubectl describe httproute {{ .name }} -n {{ .namespace }}
+{{- end }}
+
+테스트:
+{{- range .Values.httpRoutes }}
+  {{- range .hostnames }}
+  curl -H "Host: {{ . }}" http://<GATEWAY_IP>
+  {{- end }}
+{{- end }}
